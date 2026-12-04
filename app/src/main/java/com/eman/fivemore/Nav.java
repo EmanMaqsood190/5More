@@ -14,7 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Decides which screen comes next: Login, Limit setup, or the Quest. */
+/** Decides which screen comes next. */
 public class Nav {
 
     public static void route(Activity a) {
@@ -29,10 +29,12 @@ public class Nav {
 
         ref.get().addOnCompleteListener(task -> {
             if (!task.isSuccessful()) {
-                Toast.makeText(a, "No connection. Check your internet.", Toast.LENGTH_LONG).show();
+                Toast.makeText(a, "No connection. Check your internet.",
+                        Toast.LENGTH_LONG).show();
                 go(a, LoginActivity.class);
                 return;
             }
+
             DocumentSnapshot doc = task.getResult();
             if (doc == null || !doc.exists()) {
                 // Account exists but its profile doc is missing: create it, then ask for the limit
@@ -44,7 +46,29 @@ public class Nav {
             } else if (doc.getLong("limitMinutes") == null) {
                 go(a, LimitActivity.class);
             } else {
-                go(a, QuestActivity.class);
+                decide(a);
+            }
+        });
+    }
+
+    /** Limit is set. Lock, Quest or Feed depends on today's state. */
+    private static void decide(Activity a) {
+        DayRepo.load(new DayRepo.Callback() {
+            @Override
+            public void onState(DayState s) {
+                if (s.remainingSeconds() <= 0) {
+                    go(a, LockActivity.class);        // limit already used up
+                } else if (!s.questDone) {
+                    go(a, QuestActivity.class);       // today's quest first
+                } else {
+                    go(a, FeedActivity.class);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(a, message, Toast.LENGTH_LONG).show();
+                go(a, LoginActivity.class);
             }
         });
     }

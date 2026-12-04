@@ -7,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
@@ -15,6 +16,10 @@ import androidx.camera.view.LifecycleCameraController;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.mlkit.vision.interfaces.Detector;
 import com.google.mlkit.vision.pose.Pose;
 import com.google.mlkit.vision.pose.PoseDetection;
@@ -22,16 +27,19 @@ import com.google.mlkit.vision.pose.PoseDetector;
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class QuestActivity extends AppCompatActivity {
 
     private static final int TARGET_REPS = 5;
     private static final int BONUS_REPS = 8;
+    private static final int BONUS_SECONDS = 15 * 60;
 
     // TESTING ONLY: 0 = always squats, 1 = always push-ups, -1 = random (real app)
-    private static final int TEST_FORCE = 1;
+    private static final int TEST_FORCE = -1;
 
     private PreviewView previewView;
     private PoseOverlayView poseOverlay;
@@ -43,6 +51,9 @@ public class QuestActivity extends AppCompatActivity {
     private PoseDetector poseDetector;
     private ExerciseCounter counter;
     private boolean isPushUp;
+    private boolean dialogShown = false;
+    private boolean finishing = false;
+    private AlertDialog doneDialog;
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -80,7 +91,6 @@ public class QuestActivity extends AppCompatActivity {
             titleText.setText(R.string.quest_title_squat);
             hintText.setText(R.string.hint_step_back);
         }
-
         updateRepText();
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -118,6 +128,7 @@ public class QuestActivity extends AppCompatActivity {
     }
 
     private void onAnalyzerResult(MlKitAnalyzer.Result result) {
+        if (finishing) return;
         Pose pose = result.getValue(poseDetector);
         if (pose == null) return;
 
@@ -140,6 +151,50 @@ public class QuestActivity extends AppCompatActivity {
             }
         }
         updateRepText();
+        checkProgress();
+    }
+
+    private void checkProgress() {
+        int reps = counter.getReps();
+        if (reps >= BONUS_REPS) {
+            if (doneDialog != null && doneDialog.isShowing()) doneDialog.dismiss();
+            finishQuest(true);
+        } else if (reps >= TARGET_REPS && !dialogShown) {
+            dialogShown = true;
+            doneDialog = new AlertDialog.Builder(this)
+                    .setTitle("Quest done!")
+                    .setMessage("Do 3 more reps (8 total) for +15 minutes?")
+                    .setCancelable(false)
+                    .setNegativeButton("Open feed", (d, w) -> finishQuest(false))
+                    .setPositiveButton("3 more", null)
+                    .show();
+        }
+    }
+
+    /** Saves "quest done today" (+ bonus time), then Nav opens the feed. */
+    private void finishQuest(boolean bonus) {
+        if (finishing) return;
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Nav.route(this);
+            return;
+        }
+        finishing = true;
+
+        Map<String, Object> update = new HashMap<>();
+        update.put("questDone", true);
+        if (bonus) update.put("bonusSeconds", FieldValue.increment(BONUS_SECONDS));
+
+        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
+                .update(update)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Nav.route(this);
+                    } else {
+                        finishing = false;
+                        hintText.setText("Could not save. Check your internet.");
+                    }
+                });
     }
 
     private void updateRepText() {
@@ -149,6 +204,7 @@ public class QuestActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (doneDialog != null && doneDialog.isShowing()) doneDialog.dismiss();
         if (poseDetector != null) {
             poseDetector.close();
         }

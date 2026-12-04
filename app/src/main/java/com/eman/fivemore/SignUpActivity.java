@@ -45,7 +45,7 @@ public class SignUpActivity extends AppCompatActivity {
 
     private void signUp() {
         String name = nameInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
+        String email = emailInput.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
         String password = passwordInput.getText().toString();
         String confirm = confirmInput.getText().toString();
 
