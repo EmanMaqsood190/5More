@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Pixel Block theme -->
+    <color name="night">#1B2036</color>
+    <color name="dark">#10131F</color>
+    <color name="grass">#5BBF3A</color>
+    <color name="diamond">#4FE3E0</color>
+    <color name="gold">#FFD23F</color>
+    <color name="red">#E0352B</color>
+    <color name="dirt">#8B5A2B</color>
+    <color name="empty_block">#2B3150</color>
+    <color name="text_main">#F2F4F8</color>
+    <color name="text_secondary">#A7ADC2</color>
 </resources>
