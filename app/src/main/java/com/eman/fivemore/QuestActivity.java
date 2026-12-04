@@ -23,20 +23,26 @@ import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class QuestActivity extends AppCompatActivity {
 
     private static final int TARGET_REPS = 5;
     private static final int BONUS_REPS = 8;
 
+    // TESTING ONLY: 0 = always squats, 1 = always push-ups, -1 = random (real app)
+    private static final int TEST_FORCE = 1;
+
     private PreviewView previewView;
     private PoseOverlayView poseOverlay;
+    private TextView titleText;
     private TextView hintText;
     private TextView depthText;
     private TextView repText;
 
     private PoseDetector poseDetector;
-    private final RepCounter repCounter = new RepCounter();
+    private ExerciseCounter counter;
+    private boolean isPushUp;
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -54,9 +60,26 @@ public class QuestActivity extends AppCompatActivity {
 
         previewView = findViewById(R.id.previewView);
         poseOverlay = findViewById(R.id.poseOverlay);
+        titleText = findViewById(R.id.titleText);
         hintText = findViewById(R.id.hintText);
         depthText = findViewById(R.id.depthText);
         repText = findViewById(R.id.repText);
+
+        // Pick today's exercise
+        if (TEST_FORCE == -1) {
+            isPushUp = new Random().nextBoolean();
+        } else {
+            isPushUp = (TEST_FORCE == 1);
+        }
+        if (isPushUp) {
+            counter = new PushUpCounter();
+            titleText.setText(R.string.quest_title_pushup);
+            hintText.setText(R.string.hint_pushup_position);
+        } else {
+            counter = new RepCounter();
+            titleText.setText(R.string.quest_title_squat);
+            hintText.setText(R.string.hint_step_back);
+        }
 
         updateRepText();
 
@@ -99,26 +122,28 @@ public class QuestActivity extends AppCompatActivity {
         if (pose == null) return;
 
         poseOverlay.setPose(pose);
-        repCounter.onPose(pose);
+        counter.onPose(pose);
 
-        if (!repCounter.isBodyVisible()) {
-            hintText.setText(R.string.hint_step_back);
+        if (!counter.isBodyVisible()) {
+            hintText.setText(isPushUp ? R.string.hint_pushup_position : R.string.hint_step_back);
             depthText.setText("");
         } else {
-            depthText.setText(getString(R.string.debug_depth, repCounter.getLastDepth()));
-            if (repCounter.getReps() >= BONUS_REPS) {
+            depthText.setText(getString(
+                    isPushUp ? R.string.debug_angle : R.string.debug_depth,
+                    counter.getDebugValue()));
+            if (counter.getReps() >= BONUS_REPS) {
                 hintText.setText(R.string.hint_bonus);
-            } else if (repCounter.getReps() >= TARGET_REPS) {
+            } else if (counter.getReps() >= TARGET_REPS) {
                 hintText.setText(R.string.hint_done);
             } else {
-                hintText.setText(R.string.hint_squat);
+                hintText.setText(isPushUp ? R.string.hint_pushup : R.string.hint_squat);
             }
         }
         updateRepText();
     }
 
     private void updateRepText() {
-        repText.setText(getString(R.string.rep_count, repCounter.getReps(), TARGET_REPS));
+        repText.setText(getString(R.string.rep_count, counter.getReps(), TARGET_REPS));
     }
 
     @Override

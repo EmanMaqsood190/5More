@@ -3,11 +3,18 @@
 
     <!-- Quest screen -->
     <string name="quest_title">5 SQUATS</string>
+    <string name="quest_title_squat">5 SQUATS</string>
+    <string name="quest_title_pushup">5 PUSH-UPS</string>
     <string name="rep_count">%1$d/%2$d</string>
+
     <string name="hint_step_back">Step back until your whole body, feet included, is in the box.</string>
     <string name="hint_squat">Squat down, then stand all the way up.</string>
+    <string name="hint_pushup_position">Put the phone on the floor, side view. Get your upper body in the box.</string>
+    <string name="hint_pushup">Lower your chest, then push all the way up.</string>
     <string name="hint_done">Quest done! Keep going: 8 reps = +15 min.</string>
     <string name="hint_bonus">Bonus reached: 8 reps.</string>
     <string name="camera_permission_needed">5More needs the camera to count your reps. Allow it in Settings.</string>
+
     <string name="debug_depth">Depth: %1$.2f</string>
+    <string name="debug_angle">Elbow angle: %1$.0f°</string>
 </resources>

@@ -8,7 +8,7 @@ import com.google.mlkit.vision.pose.PoseLandmark;
  * Depth = (hip-to-ankle height) / (knee-to-ankle height).
  * Standing is about 2.0. A squat brings the hips down near knee level (about 1.2).
  */
-public class RepCounter {
+public class RepCounter implements ExerciseCounter {
 
     private static final float MIN_LIKELIHOOD = 0.5f;  // how sure ML Kit must be about a point
     private static final double DOWN_DEPTH = 1.35;     // below this = you are down
@@ -21,6 +21,7 @@ public class RepCounter {
     private double lastDepth = 0;
 
     /** Give it one camera frame's pose. Returns true if a new rep was just counted. */
+    @Override
     public boolean onPose(Pose pose) {
         Double left = depth(pose, PoseLandmark.LEFT_HIP, PoseLandmark.LEFT_KNEE, PoseLandmark.LEFT_ANKLE);
         Double right = depth(pose, PoseLandmark.RIGHT_HIP, PoseLandmark.RIGHT_KNEE, PoseLandmark.RIGHT_ANKLE);
@@ -69,7 +70,12 @@ public class RepCounter {
         return (double) hipToAnkle / shin;
     }
 
+    @Override
     public int getReps() { return reps; }
+
+    @Override
     public boolean isBodyVisible() { return bodyVisible; }
-    public double getLastDepth() { return lastDepth; }
+
+    @Override
+    public double getDebugValue() { return lastDepth; }
 }

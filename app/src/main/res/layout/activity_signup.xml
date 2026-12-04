@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/night"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="600dp"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="NEW PLAYER"
+            android:textColor="@color/grass"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="28dp"
+            android:fontFamily="monospace"
+            android:text="Create your account"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/nameInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_input"
+            android:fontFamily="monospace"
+            android:hint="Your name"
+            android:inputType="textPersonName"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:textColor="@color/text_main"
+            android:textColorHint="@color/text_secondary" />
+
+        <EditText
+            android:id="@+id/emailInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input"
+            android:fontFamily="monospace"
+            android:hint="Email"
+            android:inputType="textEmailAddress"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:textColor="@color/text_main"
+            android:textColorHint="@color/text_secondary" />
+
+        <EditText
+            android:id="@+id/passwordInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input"
+            android:fontFamily="monospace"
+            android:hint="Password (6+ characters)"
+            android:inputType="textPassword"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:textColor="@color/text_main"
+            android:textColorHint="@color/text_secondary" />
+
+        <EditText
+            android:id="@+id/confirmInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input"
+            android:fontFamily="monospace"
+            android:hint="Confirm password"
+            android:inputType="textPassword"
+            android:minHeight="52dp"
+            android:padding="14dp"
+            android:textColor="@color/text_main"
+            android:textColorHint="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/errorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/red"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/signUpButton"
+            style="@style/PixelButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="CREATE ACCOUNT" />
+
+        <TextView
+            android:id="@+id/goLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="Already playing? Log in"
+            android:textColor="@color/diamond"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>
