@@ -54,6 +54,7 @@ public class QuestActivity extends AppCompatActivity {
     private boolean dialogShown = false;
     private boolean finishing = false;
     private AlertDialog doneDialog;
+    private static final boolean SHOW_DEBUG = false; // true = show depth/elbow number for tuning
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -139,9 +140,9 @@ public class QuestActivity extends AppCompatActivity {
             hintText.setText(isPushUp ? R.string.hint_pushup_position : R.string.hint_step_back);
             depthText.setText("");
         } else {
-            depthText.setText(getString(
+            depthText.setText(SHOW_DEBUG ? getString(
                     isPushUp ? R.string.debug_angle : R.string.debug_depth,
-                    counter.getDebugValue()));
+                    counter.getDebugValue()) : "");
             if (counter.getReps() >= BONUS_REPS) {
                 hintText.setText(R.string.hint_bonus);
             } else if (counter.getReps() >= TARGET_REPS) {

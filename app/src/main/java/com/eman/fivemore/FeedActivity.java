@@ -32,13 +32,14 @@ public class FeedActivity extends AppCompatActivity {
     private LinearLayout blocksRow;
     private final View[] blocks = new View[BLOCKS];
     private TextView timeText, warnText, statusText;
-    private int emptyColor, fillColor;
+    private int emptyColor, fillColor, redColor;
     private boolean hasReels;
 
     private DayState state;
     private int loadId = 0;
     private int sinceSave = 0;
     private int shownFilled = -1;
+    private boolean shownWarn = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +54,7 @@ public class FeedActivity extends AppCompatActivity {
         statusText = findViewById(R.id.statusText);
         emptyColor = ContextCompat.getColor(this, R.color.empty_block);
         fillColor = ContextCompat.getColor(this, R.color.grass);
+        redColor = ContextCompat.getColor(this, R.color.red);
         buildBlocks();
 
         int[] reels = findReels();
@@ -180,18 +182,22 @@ public class FeedActivity extends AppCompatActivity {
         int allowed = Math.max(1, state.allowedSeconds());
         int used = Math.min(state.usedSeconds, allowed);
         int filled = (int) (BLOCKS * (long) used / allowed);   // blocks fill as time is used
-        if (filled != shownFilled) {
+        int rem = state.remainingSeconds();
+        boolean warn = rem <= WARN_SECONDS;
+
+        if (filled != shownFilled || warn != shownWarn) {
+            int color = warn ? redColor : fillColor;           // red during the 5-minute warning
             for (int i = 0; i < BLOCKS; i++) {
-                blocks[i].setBackgroundColor(i < filled ? fillColor : emptyColor);
+                blocks[i].setBackgroundColor(i < filled ? color : emptyColor);
             }
             shownFilled = filled;
+            shownWarn = warn;
         }
 
-        int rem = state.remainingSeconds();
         String t = String.format(Locale.US, "%d:%02d left", rem / 60, rem % 60);
         if (state.giftInSeconds > 0) t += "   +" + (state.giftInSeconds / 60) + " min gifts";
         timeText.setText(t);
-        warnText.setVisibility(rem <= WARN_SECONDS ? View.VISIBLE : View.GONE);
+        warnText.setVisibility(warn ? View.VISIBLE : View.GONE);
     }
 
     private void goLock() {
